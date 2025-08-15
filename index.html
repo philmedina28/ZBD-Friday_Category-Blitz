@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Category Blitz - Instructions</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Rubik&display=swap');
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Rubik', sans-serif;
+      color: #fff;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    video.bg-video {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      min-width: 100%;
+      min-height: 100%;
+      z-index: -1;
+      object-fit: cover;
+    }
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 64px;
+      margin-bottom: 20px;
+      letter-spacing: 3px;
+      color: #ffcc00;
+      text-shadow: 0 0 20px rgba(255, 204, 0, 0.8);
+      text-align: center;
+    }
+    .instructions {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 800px;
+      margin: 0 20px 40px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+      font-size: 18px;
+      line-height: 1.8;
+      text-align: left;
+    }
+    .instructions h2 {
+      font-size: 28px;
+      margin-bottom: 15px;
+      color: #00e6e6;
+      text-shadow: 0 0 10px #00ffff;
+    }
+    .instructions p {
+      margin: 12px 0;
+    }
+    button {
+      font-size: 26px;
+      padding: 16px 40px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(45deg, #ff416c, #ff4b2b);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 65, 108, 0.5);
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      transform: scale(1.08);
+      background: linear-gradient(45deg, #ff4b2b, #ff416c);
+      box-shadow: 0 10px 30px rgba(255, 75, 43, 0.7);
+    }
+  </style>
+</head>
+<body>
+
+  <video class="bg-video" autoplay muted loop>
+    <source src="Pics/video game arcade room loop 2022 01 06 20 00 22 utc.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <h1>Category Blitz</h1>
+
+  <div class="instructions">
+    <h2>Gameplay Instructions</h2>
+    <p><strong>Choose a Category Master</strong><br>
+    One player starts as the Category Master. They will announce a category (e.g., “Animals,” “Movie Titles,” “Snacks”).</p>
+
+    <p><strong>Follow the Player Sequence</strong><br>
+    Players will take turns answering in the order shown by their images on screen.</p>
+
+    <p><strong>The Blitz Begins</strong><br>
+    Each player has 10 seconds to say one item that fits the category. No repeating answers.</p>
+
+    <p><strong>Elimination & Mystery Question</strong><br>
+    The player who fails (runs out of time) loses the round and must answer one Mystery Question.</p>
+
+    <p><strong>New Round Begins</strong><br>
+    After the Mystery Question is answered, the next player becomes the Category Master, and the cycle starts again.</p>
+
+    <p><strong>Game Length:</strong> 10 Rounds Total</p>
+  </div>
+
+  <button onclick="startGame()">Start Game</button>
+
+  <script>
+    function startGame() {
+      window.location.href = "Category Blitz.html";
+    }
+  </script>
+
+</body>
+</html>

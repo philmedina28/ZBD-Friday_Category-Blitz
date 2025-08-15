@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Category Blitz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rubik&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      height: 100vh;
+      width: 100vw;
+      font-family: 'Rubik', sans-serif;
+      color: white;
+      text-align: center;
+      background: none;
+      overflow-x: hidden;
+      position: relative;
+      cursor: url('Pics/cursor-glove.cur'), auto;
+    }
+    #background-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+      filter: brightness(0.5);
+    }
+    .game-content {
+      min-height: 100vh;
+      width: 100vw;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+      z-index: 2;
+    }
+    h1 {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 46px;
+      margin-top: 30px;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+      color: #ffe600;
+      background: none;
+      text-shadow:
+        3px 4px 0 #b7770e,
+        6px 8px 0 #5a3b00,
+        1px 2px 0 #fff9a6;
+      animation: title-bounce 1.8s cubic-bezier(.18,.8,.34,1.18) infinite;
+      position: relative;
+      overflow: visible;
+      filter: none;
+    }
+    @keyframes title-bounce {
+      0%, 100% { transform: translateY(0);}
+      12% { transform: translateY(-8px);}
+      16% { transform: translateY(2px);}
+      24% { transform: translateY(-4px);}
+      28% { transform: translateY(1px);}
+      32% { transform: translateY(0);}
+      75% { transform: scale(1.06);}
+    }
+    #roundIndicator {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 20px;
+      margin-bottom: 30px;
+      color: #ffe600;
+      text-shadow: 2px 2px 5px #000;
+      user-select: none;
+    }
+    #roundControls {
+      display: flex;
+      gap: 8px;
+      opacity: 0.2;
+      transition: opacity 0.3s ease;
+      z-index: 11000;
+      user-select: none;
+      font-family: 'Rubik', sans-serif;
+      margin-bottom: 18px;
+    }
+    #roundControls:hover { opacity: 0.6; }
+    #roundControls button {
+      font-size: 14px;
+      padding: 6px 10px;
+      border: 4px solid #c68a13;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffe066 0%, #f5a623 75%, #c68a13 100%);
+      color: #673600;
+      box-shadow:
+        0 4px 0 #b7770e,
+        0 8px 12px 0 rgba(0,0,0,0.35);
+      text-shadow: 1px 2px 0 #fff9a6, 1px 3px 6px #995c00;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.07s, box-shadow 0.13s, background 0.18s;
+      position: relative;
+      min-width: 105px;
+    }
+    #roundControls button:hover, #roundControls button:focus {
+      background: linear-gradient(180deg, #fff5ae 0%, #ffd95c 80%, #f5a623 100%);
+      color: #b7770e;
+      transform: translateY(2px) scale(1.08);
+      box-shadow:
+        0 2px 0 #b7770e,
+        0 5px 10px 0 rgba(0,0,0,0.25);
+    }
+    #roundControls button:active {
+      background: linear-gradient(180deg, #ffd95c 0%, #ffe066 80%, #f5a623 100%);
+      transform: translateY(5px) scale(0.98);
+      box-shadow: 0 1px 0 #b7770e;
+    }
+    .players-section {
+      margin-bottom: 25px;
+    }
+    .players-row {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .player {
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      min-width: 150px;
+      max-width: 180px;
+      position: relative;
+    }
+    .player img {
+      width: 100%;
+      max-width: 150px;
+      height: 150px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 5px;
+      animation: bob 2s infinite ease-in-out;
+      animation-delay: 0s !important;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      outline: none;
+    }
+    .player img:hover {
+      box-shadow:
+        0 0 8px 2px rgba(255, 0, 0, 0.8),
+        0 0 20px 6px rgba(255, 0, 0, 0.5);
+      transform: scale(1.05);
+      animation-play-state: paused;
+    }
+    .winner {
+      transform: translateY(-15px) scale(1.2);
+      box-shadow:
+        0 0 0 4px #fffde0,
+        0 0 20px 8px #ffe600,
+        0 0 40px 16px #ffd700,
+        0 0 80px 32px #ffa500,
+        0 0 120px 64px #fff08a;
+      outline: 3px solid #fffde0;
+      outline-offset: 4px;
+      z-index: 10;
+      animation-play-state: paused !important;
+    }
+    .player h2 {
+      margin: 0;
+      font-size: 20px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 5px 12px;
+      border-radius: 6px;
+      text-shadow: 1px 1px 3px black;
+      width: 100%;
+      text-align: center;
+    }
+    .timer {
+      margin-top: 0px;
+      margin-bottom: 40px;
+    }
+    .time-display {
+      font-size: 60px;
+      font-family: 'Orbitron', sans-serif;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+    }
+    button {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 16px;
+      margin: 5px;
+      padding: 14px 28px 12px 28px;
+      border: 4px solid #c68a13;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffe066 0%, #f5a623 75%, #c68a13 100%);
+      color: #673600;
+      box-shadow:
+        0 4px 0 #b7770e,
+        0 8px 12px 0 rgba(0,0,0,0.35);
+      text-shadow: 1px 2px 0 #fff9a6, 1px 3px 6px #995c00;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.07s, box-shadow 0.13s, background 0.18s;
+      position: relative;
+      min-width: 105px;
+    }
+    button:hover, button:focus {
+      background: linear-gradient(180deg, #fff5ae 0%, #ffd95c 80%, #f5a623 100%);
+      color: #b7770e;
+      transform: translateY(2px) scale(1.08);
+      box-shadow:
+        0 2px 0 #b7770e,
+        0 5px 10px 0 rgba(0,0,0,0.25);
+    }
+    button:active {
+      background: linear-gradient(180deg, #ffd95c 0%, #ffe066 80%, #f5a623 100%);
+      transform: translateY(5px) scale(0.98);
+      box-shadow: 0 1px 0 #b7770e;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .mystery-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    #mysteryIcon {
+      width: 140px;
+      cursor: pointer;
+      animation: glow 2s infinite;
+    }
+    @keyframes glow {
+      0% { filter: drop-shadow(0 0 5px yellow); }
+      50% { filter: drop-shadow(0 0 15px yellow); }
+      100% { filter: drop-shadow(0 0 5px yellow); }
+    }
+    #mysteryModal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      justify-content: center;
+      align-items: center;
+    }
+    #mysteryContent {
+      background: linear-gradient(145deg, #f8d64e, #e6a500);
+      border: 6px solid #5a3b00;
+      border-radius: 12px;
+      padding: 30px 35px;
+      max-width: 520px;
+      text-align: center;
+      color: #3a1e00;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 16px;
+      line-height: 1.5;
+      transform: scale(0);
+      animation: zoomIn 0.3s forwards;
+      position: relative;
+    }
+    @keyframes zoomIn { to { transform: scale(1); } }
+    #closeMystery {
+      position: absolute;
+      top: 8px; right: 12px;
+      font-size: 28px;
+      cursor: pointer;
+    }
+    #roundFlash {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.64);
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+    #roundFlash.show {
+      display: flex;
+      animation: fadeout 1.2s forwards;
+    }
+    #roundFlash h1 {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 72px;
+      color: #ffe600;
+      text-shadow: 2px 4px 0 #6e5400, 0 0 16px #fff200, 0 0 48px #fffc87;
+      letter-spacing: 2px;
+      animation: round-bounce 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      margin: 0;
+      padding: 0;
+    }
+    @keyframes round-bounce {
+      0% { transform: scale(0.3) translateY(120px); opacity: 0; }
+      30% { transform: scale(1.1) translateY(-18px); opacity: 1; }
+      55% { transform: scale(0.98) translateY(0); }
+      80% { transform: scale(1.05) translateY(-7px);}
+      100% { transform: scale(1) translateY(0);}
+    }
+    @keyframes fadeout {
+      0%, 70% { opacity: 1;}
+      100% { opacity: 0;}
+    }
+    /* Secret Dot Button (left side, subtle) */
+    #celebrateDot {
+      position: fixed;
+      left: 0px;
+      top: 120px;
+      width: 16px;
+      height: 16px;
+      background: #ffe600;
+      border-radius: 50%;
+      opacity: 0.13;
+      z-index: 10005;
+      cursor: pointer;
+      border: 1px solid #ffe60070;
+      transition: opacity 0.2s;
+    }
+    #celebrateDot:hover { opacity: 0.38; }
+    #celebrateModal {
+      display: none;
+      position: fixed;
+      left: 0; top: 0;
+      width: 100vw; height: 100vh;
+      z-index: 10010;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    #celebrateMessage {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 64px;
+      color: #ffe600;
+      text-shadow: 3px 4px 0 #a97e10, 0 0 24px #fffca5;
+      margin-bottom: 30px;
+      margin-top: 0;
+      text-align: center;
+      letter-spacing: 2px;
+      line-height: 1.25;
+      padding: 40px 10px 30px 10px;
+      max-width: 95vw;
+      word-break: break-word;
+    }
+    #fireworks-canvas {
+      position: absolute;
+      left: 0; top: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <video id="background-video" autoplay muted loop playsinline>
+    <source src="Pics/Mario - Live Wallpaper.mp4" type="video/mp4" />
+  </video>
+  <div class="game-content">
+    <h1>Category Blitz</h1>
+    <h2 id="roundIndicator">Round 1 of 10</h2>
+    <div id="roundControls">
+      <button id="roundDown">-1 Round</button>
+      <button id="roundUp">+1 Round</button>
+    </div>
+    <div class="players-section">
+      <div class="players-row" id="topRow"></div>
+      <div class="players-row" id="bottomRow"></div>
+    </div>
+    <div class="timer">
+      <div class="time-display" id="timer">00:10</div>
+      <button onclick="startTimer()">Start</button>
+      <button onclick="pauseTimer()">Pause</button>
+      <button onclick="resetTimer()">Reset</button>
+    </div>
+    <div class="mystery-container">
+      <img src="Pics/aba0a964e5f4225d4c292ffa30344b06-removebg-preview.png" id="mysteryIcon" alt="Mystery Box">
+    </div>
+  </div>
+  <div id="roundFlash"></div>
+  <div id="mysteryModal">
+    <div id="mysteryContent">
+      <span id="closeMystery">&times;</span>
+      <h2>Mystery Question</h2>
+      <p id="mysteryText"></p>
+    </div>
+  </div>
+  <!-- Secret Dot Button (hidden on far left) -->
+  <div id="celebrateDot" title=" "></div>
+  <!-- Celebration Modal, no close X! -->
+  <div id="celebrateModal">
+    <canvas id="fireworks-canvas"></canvas>
+    <div id="celebrateMessage">
+      Thank you, team!<br>
+      Happy weekend!
+    </div>
+  </div>
+  <script>
+    function playSFX(name) {
+      let audio = new Audio(`Pics/${name}`);
+      audio.volume = 0.6;
+      audio.play();
+    }
+const playerList = [
+  { displayName: "Frank",  fileName: "Frank",  winnerGif: "Frank.gif"  },
+  { displayName: "Suzie",  fileName: "Suzie",  winnerGif: "Suzie.gif"  },
+  { displayName: "Abi",    fileName: "Abi",    winnerGif: "Abi.gif"    },
+  { displayName: "Phil",   fileName: "Phil",   winnerGif: "Phil.gif"   },
+  { displayName: "Trixy",  fileName: "Trixy",  winnerGif: "Trixy.gif"  },
+  { displayName: "Al",     fileName: "Al",     winnerGif: "Al.gif"     },
+  { displayName: "Kim",    fileName: "Kim",    winnerGif: "Kim.gif"    }
+    ];
+    let currentWinner = null;
+    const topRow = document.getElementById("topRow");
+    const bottomRow = document.getElementById("bottomRow");
+    function clearWinners() {
+      document.querySelectorAll('.player.winner').forEach(el => {
+        el.classList.remove('winner');
+        const displayName = el.querySelector('h2').textContent;
+        const player = playerList.find(p => p.displayName === displayName);
+        if (player) el.querySelector('img').src = `Pics/${player.fileName}.png`;
+      });
+      currentWinner = null;
+    }
+    function makeWinner(card) {
+      clearWinners();
+      card.classList.add("winner");
+      currentWinner = card;
+      const displayName = card.querySelector('h2').textContent;
+      const player = playerList.find(p => p.displayName === displayName);
+      if (player && player.winnerGif) {
+        card.querySelector('img').src = `Pics/${player.winnerGif}`;
+      } else if (player) {
+        card.querySelector('img').src = `Pics/${player.fileName}.png`;
+      }
+      playSFX('coin.wav');
+    }
+    playerList.slice(0,4).forEach(({ displayName, fileName }) => {
+      const card = document.createElement("div");
+      card.className = "player";
+      card.innerHTML = `
+        <img src="Pics/${fileName}.png" alt="${displayName}" />
+        <h2>${displayName}</h2>
+      `;
+      card.querySelector("img").addEventListener("click", () => {
+        if (card.classList.contains("winner")) {
+          clearWinners();
+        } else {
+          makeWinner(card);
+        }
+      });
+      topRow.appendChild(card);
+    });
+    playerList.slice(4).forEach(({ displayName, fileName }) => {
+      const card = document.createElement("div");
+      card.className = "player";
+      card.innerHTML = `
+        <img src="Pics/${fileName}.png" alt="${displayName}" />
+        <h2>${displayName}</h2>
+      `;
+      card.querySelector("img").addEventListener("click", () => {
+        if (card.classList.contains("winner")) {
+          clearWinners();
+        } else {
+          makeWinner(card);
+        }
+      });
+      bottomRow.appendChild(card);
+    });
+    function flashRound(number) {
+      const flashDiv = document.getElementById('roundFlash');
+      flashDiv.innerHTML = `<h1>ROUND ${number}!</h1>`;
+      flashDiv.classList.add('show');
+      flashDiv.style.display = 'flex';
+      setTimeout(() => {
+        flashDiv.classList.remove('show');
+        flashDiv.style.display = 'none';
+      }, 1200);
+    }
+    let currentRound = 1;
+    const maxRounds = 10;
+    function updateRoundDisplay() {
+      document.getElementById("roundIndicator").innerText = `Round ${currentRound} of ${maxRounds}`;
+      flashRound(currentRound);
+    }
+    updateRoundDisplay();
+    document.getElementById('roundUp').addEventListener('click', () => {
+      if (currentRound < maxRounds) {
+        currentRound++;
+        updateRoundDisplay();
+      }
+    });
+    document.getElementById('roundDown').addEventListener('click', () => {
+      if (currentRound > 1) {
+        currentRound--;
+        updateRoundDisplay();
+      }
+    });
+    let timerInterval;
+    let totalSeconds = 10;
+    let isRunning = false;
+    function updateTimerDisplay() {
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      document.getElementById("timer").innerText =
+        `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+    }
+    function playTick() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(1000, ctx.currentTime);
+      gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.1);
+    }
+    function playBuzzer() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      oscillator.type = 'sawtooth';
+      oscillator.frequency.setValueAtTime(150, ctx.currentTime);
+      gainNode.gain.setValueAtTime(0.6, ctx.currentTime);
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      oscillator.start();
+      oscillator.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + 1);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1);
+      oscillator.stop(ctx.currentTime + 1);
+    }
+    function startTimer() {
+      clearInterval(timerInterval);
+      totalSeconds = 10;
+      updateTimerDisplay();
+      isRunning = true;
+      timerInterval = setInterval(() => {
+        if (totalSeconds > 0) {
+          totalSeconds--;
+          playTick();
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          isRunning = false;
+          playBuzzer();
+        }
+      }, 1000);
+    }
+    function pauseTimer() { clearInterval(timerInterval); isRunning = false; }
+    function resetTimer() { clearInterval(timerInterval); isRunning = false; totalSeconds = 10; updateTimerDisplay(); }
+    updateTimerDisplay();
+    const mysteryIcon = document.getElementById('mysteryIcon');
+    const mysteryModal = document.getElementById('mysteryModal');
+    const closeMystery = document.getElementById('closeMystery');
+    const mysteryText = document.getElementById('mysteryText');
+    const mysteryQuestions = [
+      "What weird food mix do you like that other people might find gross?",
+      "Did you ever have a clothing accident in public? What happened?",
+      "What silly fear do you have that doesn’t really make sense?",
+      "What’s something you thought was fancy as a kid but now seems normal?",
+      "Have you ever said or done something with confidence and later realized you were totally wrong?",
+      "Have you ever made a really awkward mistake at school or work? What happened?",
+      "Do you have a funny or strange talent or trick?",
+      "What’s the most random thing you’ve ever Googled or searched online?",
+      "What’s something you believed for a long time as a kid that wasn’t true?",
+      "Tell us a time when you tried to be cool but it went really wrong.",
+// New 10
+      "If animals could talk, which one would hate you the most and why?",
+      "What’s the weirdest thing you’ve done when you thought no one was watching?",
+      "If you had to wear one outfit forever, what ridiculous thing would you pick?",
+      "What’s the most useless talent you have?",
+      "If your life was a sitcom, what would the funniest blooper be?",
+      "What’s the strangest thing you’ve ever found in your bag, pocket, or fridge?",
+      "If you had to replace your hands with something else, what would it be?",
+      "What’s the silliest way you’ve ever hurt yourself?",
+      "If you suddenly turned into a cartoon character, which one would you be?",
+      "What’s the weirdest smell you actually like?"
+    ];
+    let currentMysteryIndex = -1;
+    mysteryIcon.addEventListener('click', () => {
+      clearWinners();
+      playSFX('question.wav');
+      currentMysteryIndex = (currentMysteryIndex + 1) % mysteryQuestions.length;
+      mysteryText.textContent = mysteryQuestions[currentMysteryIndex];
+      mysteryModal.style.display = 'flex';
+    });
+    closeMystery.addEventListener('click', () => {
+      mysteryModal.style.display = 'none';
+      if (currentRound < maxRounds) {
+        currentRound++;
+        updateRoundDisplay();
+        playSFX('1up.wav');
+      }
+    });
+    mysteryModal.addEventListener('click', (e) => {
+      if (e.target === mysteryModal) {
+        mysteryModal.style.display = 'none';
+        if (currentRound < maxRounds) {
+          currentRound++;
+          updateRoundDisplay();
+          playSFX('1up.wav');
+        }
+      }
+    });
+    // === SECRET CELEBRATE DOT LOGIC ===
+    const celebrateDot = document.getElementById('celebrateDot');
+    const celebrateModal = document.getElementById('celebrateModal');
+    const fireworksAudio = new Audio("C:/Users/Phil/Desktop/Category Blitz/Pics/fireworks.mp3");
+    let fwkAnim = null, fwkParticles = [];
+    function createFirework() {
+      const cx = Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1;
+      const cy = Math.random() * window.innerHeight * 0.5 + window.innerHeight * 0.15;
+      const colors = ['#ffe600','#ff5222','#11edff','#fffca5','#f7a700','#ffd700','#e67bff','#fff','#11ff60'];
+      for(let j=0;j<30;j++) {
+        fwkParticles.push({
+          x: cx,
+          y: cy,
+          r: Math.random()*2+2,
+          angle: (j/30)*2*Math.PI,
+          speed: Math.random()*4+2,
+          color: colors[Math.floor(Math.random()*colors.length)],
+          alpha: 1
+        });
+      }
+    }
+    function drawFireworks() {
+      const canvas = document.getElementById('fireworks-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      fwkParticles.forEach(p=>{
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, 2 * Math.PI);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      });
+      fwkParticles.forEach(p=>{
+        p.x += Math.cos(p.angle)*p.speed;
+        p.y += Math.sin(p.angle)*p.speed + 0.7;
+        p.speed *= 0.97;
+        p.alpha -= 0.012 + Math.random()*0.006;
+      });
+      fwkParticles = fwkParticles.filter(p=>p.alpha>0.06 && p.r>0.7);
+      if (fwkParticles.length < 40) createFirework();
+      fwkAnim = requestAnimationFrame(drawFireworks);
+    }
+    function launchFireworks() {
+      const canvas = document.getElementById('fireworks-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      fwkParticles = [];
+      for (let i = 0; i < 9; i++) createFirework();
+      if (fwkAnim) cancelAnimationFrame(fwkAnim);
+      drawFireworks();
+    }
+    function stopFireworks() {
+      const canvas = document.getElementById('fireworks-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if (fwkAnim) cancelAnimationFrame(fwkAnim);
+    }
+    celebrateDot.addEventListener('click', () => {
+      celebrateModal.style.display = 'flex';
+      launchFireworks();
+      try { fireworksAudio.currentTime = 0; fireworksAudio.play(); } catch(e){}
+    });
+    celebrateModal.addEventListener('click', (e) => {
+      if (e.target === celebrateModal) closeCelebrateModal();
+    });
+    function closeCelebrateModal() {
+      celebrateModal.style.display = 'none';
+      stopFireworks();
+      try { fireworksAudio.pause(); fireworksAudio.currentTime = 0; } catch(e){}
+    }
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('fireworks-canvas');
+      if (celebrateModal.style.display === 'flex') {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+  </script>
+</body>
+</html>
